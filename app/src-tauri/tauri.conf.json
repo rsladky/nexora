@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nexora Detection Viewer",
+  "version": "0.1.0",
+  "identifier": "dev.nexora.viewer",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{ "title": "Nexora — Détection native", "width": 1100, "height": 790, "minWidth": 680, "minHeight": 520 }],
+    "security": { "csp": null }
+  },
+  "bundle": { "active": false }
+}

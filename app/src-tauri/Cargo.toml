@@ -1,0 +1,22 @@
+[package]
+name = "nexora-viewer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "nexora_viewer"
+path = "src/lib.rs"
+
+[dependencies]
+tauri = { version = "2", default-features = false, features = ["wry"] }
+serde.workspace = true
+nexora-core = { path = "../../crates/nexora-core" }
+nexora-engine = { path = "../../crates/nexora-engine" }
+nexora-input = { path = "../../crates/nexora-input" }
+nexora-vision = { path = "../../crates/nexora-vision", features = ["camera", "onnx"] }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+base64 = "0.22"
+
+[build-dependencies]
+tauri-build = { version = "2", default-features = false , features = [] }

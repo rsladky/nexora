@@ -23,9 +23,13 @@ Micro  ─► nexora-voice   ─ VoiceIntent ──┘
 - **Wayland** : le contrôle souris/clavier passe par `uinput` (règle udev requise) ; X11 et Windows par `enigo`.
 - **Vie privée** : tout est traité en local, aucune donnée caméra/audio ne quitte la machine.
 
-## Flux Tauri (à implémenter)
+## Viewer natif Tauri (POC livré)
 
-Commandes : `engine_start`, `engine_stop`, `config_get`, `config_set`. Événements : `nexora://status`, `nexora://gesture`, `nexora://voice`.
+`app/src-tauri/src/vision.rs` lance un worker distinct de l'UI : `Camera::frame()` → `OnnxHandTracker::detect()` → `Engine<LogBackend>::on_frame()` sur **chaque** frame. L'image non miroir est encodée en JPEG/base64 uniquement pour l'affichage ; le payload `vision://frame` inclut dimensions, ROI de suivi en **pixels** (`cx`, `cy`, `size`, `rotation` en radians), 21 landmarks normalisés (image source), score, latéralité, geste stabilisé, actions journalisées et FPS. `hand: null` signifie absence de main ; le moteur reçoit `None` et réinitialise le geste selon son debounce habituel. Le React canvas applique ensemble miroir et letterbox à l'image, à la ROI (quatre coins rotatés), aux points et au squelette ; les textes HTML ne sont jamais inversés.
+
+Commandes `start_vision`, `stop_vision`, `vision_status`, `acknowledge_frame` ; événements `vision://frame`, `vision://status`. Une seule capture est permise ; l'arrêt est idempotent et ne bloque pas le thread UI, même si le pilote retarde `Camera::frame()`. Au plus une image attend un accusé de réception et l'émission est plafonnée à ~15 FPS, sans sauter d'inférence/classification. Les actions en attente sont bornées. La fermeture de l'app demande l'arrêt du worker. Les erreurs modèle/caméra/inférence sont remontées au frontend. Les modèles sont dans `models/` ou `NEXORA_MODELS_DIR`, téléchargeables avec `cd ml && uv run --group convert scripts/fetch_models.py` ; caméra par défaut index 1 pour Asahi, champ vide = auto. Code Rust natif, sans sidecar Python, ni véritable backend d'entrée système.
+
+La ROI est **le crop de suivi/inférence** et non une boîte de paume détectée à chaque frame : les sept points-clés de paume ne sont pas présents et ne sont pas fabriqués. Le transport JPEG/base64 est une solution POC (coût CPU), à profiler avant optimisation. Les anciennes commandes `engine_start`/`engine_stop` et la reconnaissance vocale restent des développements futurs.
 
 ## Caméra sur Asahi Linux (Mac Apple Silicon)
 
