@@ -6,4 +6,4 @@ mod types;
 
 pub use config::{Config, ConfigError};
 pub use mapper::Mapper;
-pub use types::{Action, Event, Gesture, Key, MouseButton, VoiceIntent};
+pub use types::{Action, Event, Gesture, Key, MouseButton, SearchEngine, VoiceIntent};
